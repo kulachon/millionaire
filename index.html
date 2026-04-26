@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheriff Labrador Town Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tan: #D4A574;
+      --gold: #F4C842;
+      --rust: #C45A3D;
+      --sky: #7DC6E8;
+      --cream: #FFF8E7;
+      --ink: #49331f;
+      --paper: #fffdf4;
+      --green: #65b96b;
+      --orange: #e89645;
+      --blue: #58a9d9;
+      --red: #d45448;
+      --purple: #9b70ce;
+      --shadow: rgba(73, 51, 31, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Baloo 2", "Fredoka", system-ui, sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(125, 198, 232, 0.78), rgba(255, 248, 231, 0.9) 34%, rgba(212, 165, 116, 0.34)),
+        repeating-linear-gradient(90deg, rgba(196, 90, 61, 0.06) 0 18px, transparent 18px 36px);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    .setup-screen {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+    }
+
+    .setup-wrap {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+      min-height: calc(100vh - 56px);
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(3rem, 7vw, 6.2rem);
+      line-height: 0.88;
+      letter-spacing: 0;
+      color: #6b341f;
+    }
+
+    .hero-copy p {
+      max-width: 620px;
+      margin: 18px 0 0;
+      font-size: 1.42rem;
+      line-height: 1.45;
+    }
+
+    .town-scene {
+      position: relative;
+      min-height: 310px;
+      border: 4px solid rgba(255, 255, 255, 0.78);
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #8ed5f0 0 50%, #f2d59a 50%),
+        linear-gradient(90deg, #b56d43, #e9bc78);
+      box-shadow: 0 22px 48px var(--shadow);
+    }
+
+    .town-scene::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 42%;
+      background:
+        linear-gradient(90deg, transparent 0 13%, #8d5634 13% 16%, transparent 16% 31%, #8d5634 31% 34%, transparent 34% 66%, #8d5634 66% 69%, transparent 69%),
+        linear-gradient(180deg, #d99a58, #b97741);
+    }
+
+    .scene-building {
+      position: absolute;
+      bottom: 84px;
+      width: 126px;
+      height: 112px;
+      border: 4px solid #7a4829;
+      background: #f4c079;
+    }
+
+    .scene-building::before {
+      content: "";
+      position: absolute;
+      inset: -32px -12px auto;
+      height: 38px;
+      background: #9f5534;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .scene-building.one { left: 32px; }
+    .scene-building.two { right: 34px; width: 150px; background: #eaa063; }
+
+    .sheriff-art {
+      position: absolute;
+      left: 50%;
+      bottom: 36px;
+      width: 190px;
+      max-height: 210px;
+      object-fit: contain;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 12px 12px rgba(65, 37, 19, 0.22));
+    }
+
+    .setup-panel, .player-card, .center-panel, .log-panel, .modal-card, .end-card {
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      border-radius: 8px;
+      background: rgba(255, 253, 244, 0.92);
+      box-shadow: 0 18px 38px var(--shadow);
+    }
+
+    .setup-panel { padding: 20px; }
+
+    .setup-panel h2, .player-card h2, .log-panel h2, .end-card h1 {
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .setup-panel h2, .log-panel h2 {
+      font-size: 1.75rem;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .third-toggle {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .third-toggle input {
+      width: 22px;
+      min-height: 22px;
+    }
+
+    .setup-player.hidden {
+      display: none;
+    }
+
+    .setup-player {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #fff5d7;
+      border: 2px solid rgba(212, 165, 116, 0.45);
+    }
+
+    label {
+      display: grid;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      border: 2px solid rgba(73, 51, 31, 0.18);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 1.08rem;
+    }
+
+    .primary-btn, .secondary-btn, .icon-btn {
+      border: 0;
+      border-radius: 8px;
+      color: var(--ink);
+      font-weight: 800;
+      box-shadow: 0 8px 0 rgba(73, 51, 31, 0.2);
+      transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+    }
+
+    .primary-btn {
+      min-height: 58px;
+      padding: 10px 18px;
+      background: linear-gradient(180deg, #ffe47c, var(--gold));
+      font-size: 1.12rem;
+    }
+
+    .secondary-btn {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: linear-gradient(180deg, #ffffff, #f3d7a6);
+      font-size: 1.04rem;
+    }
+
+    .icon-btn {
+      min-width: 42px;
+      min-height: 42px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .primary-btn:hover, .secondary-btn:hover, .icon-btn:hover { transform: translateY(-2px); filter: brightness(1.02); }
+    .primary-btn:active, .secondary-btn:active, .icon-btn:active { transform: translateY(3px); box-shadow: 0 4px 0 rgba(73, 51, 31, 0.2); }
+    button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+
+    .game-screen { padding: 16px; }
+
+    .game-layout {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(220px, 270px) minmax(560px, 1fr) minmax(220px, 270px);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .side-panels {
+      display: grid;
+      gap: 14px;
+    }
+
+    .side-panels .player-card {
+      min-height: 0;
+    }
+
+    .player-card {
+      min-height: calc(100vh - 32px);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      font-size: 1.05rem;
+    }
+
+    .player-card.active-turn {
+      outline: 5px solid var(--gold);
+      background: #fff8db;
+    }
+
+    .avatar-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .avatar-badge {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #fff2bb;
+      border: 3px solid rgba(73, 51, 31, 0.16);
+    }
+
+    .avatar-badge img, .avatar-badge svg { width: 62px; height: 62px; object-fit: contain; }
+    .stat { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #fff; }
+    .stat strong { font-size: 1.34rem; }
+    .owned-list, .hand-list { display: grid; gap: 6px; }
+    .mini-deed, .mini-card {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #fff;
+      border-left: 8px solid var(--tan);
+      font-size: 1.02rem;
+      line-height: 1.1;
+    }
+
+    .game-core {
+      display: grid;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      min-height: 56px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 253, 244, 0.9);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 14px 30px var(--shadow);
+    }
+
+    .timer, .pot { font-weight: 800; font-size: 1.22rem; }
+    .pot { text-align: right; }
+    .turn-title { margin: 0; text-align: center; font-size: 1.42rem; }
+
+    .board-wrap {
+      position: relative;
+      width: min(100%, 760px);
+      margin: 0 auto;
+      aspect-ratio: 1;
+    }
+
+    .board {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 5px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #8b5936;
+      box-shadow: 0 20px 42px var(--shadow);
+    }
+
+    .tile {
+      position: relative;
+      display: grid;
+      align-content: start;
+      justify-items: center;
+      gap: 2px;
+      min-width: 0;
+      padding: 5px 4px;
+      border: 2px solid rgba(73, 51, 31, 0.25);
+      border-radius: 8px;
+      background: var(--paper);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .tile.corner {
+      background: #ffe9a8;
+      border-color: rgba(196, 90, 61, 0.5);
+    }
+
+    .tile-name {
+      width: 100%;
+      font-size: clamp(0.82rem, 1.35vw, 1.04rem);
+      line-height: 1;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .tile-icon { font-size: clamp(1.35rem, 2.7vw, 2rem); line-height: 1; }
+    .tile-price { margin-top: auto; font-size: clamp(0.76rem, 1.1vw, 0.92rem); font-weight: 800; }
+    .color-band { width: 100%; height: 8px; border-radius: 99px; }
+    .owner-dot { position: absolute; right: 5px; top: 5px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; }
+    .houses { position: absolute; left: 4px; bottom: 4px; display: flex; gap: 2px; }
+    .house { width: 9px; height: 9px; border-radius: 2px 2px 1px 1px; background: #50a257; border: 1px solid #2d6d34; }
+
+    .token-stack {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      display: flex;
+      gap: 2px;
+      z-index: 3;
+    }
+
+    .token {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      background: #fff7d5;
+    }
+
+    .token svg {
+      width: 40px;
+      height: 40px;
+      transform: translateY(2px);
+    }
+
+    .token img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .token.moving {
+      animation: tokenHop 280ms ease-in-out infinite;
+      box-shadow: 0 7px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    @keyframes tokenHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.08); }
+    }
+
+    .center-panel {
+      position: absolute;
+      inset: calc(100% / 7 + 11px);
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 231, 0.94), rgba(255, 230, 168, 0.9)),
+        repeating-linear-gradient(45deg, transparent 0 12px, rgba(196, 90, 61, 0.05) 12px 24px);
+      text-align: center;
+      z-index: 4;
+    }
+
+    .center-panel h1 { margin: 0; font-size: clamp(1.8rem, 3.3vw, 2.55rem); line-height: 0.96; }
+    .dice-row { display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .die {
+      width: clamp(58px, 8vw, 82px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #fff;
+      border: 4px solid #6d442b;
+      font: 800 clamp(2rem, 5vw, 3.2rem) "Fredoka", sans-serif;
+      box-shadow: inset 0 -8px 0 rgba(73, 51, 31, 0.1);
+    }
+
+    .die.rolling { animation: tumble 0.34s linear infinite; }
+    @keyframes tumble { 50% { transform: rotate(9deg) scale(1.04); } }
+
+    .action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .log-panel {
+      padding: 12px;
+      max-height: 190px;
+      overflow: hidden;
+    }
+
+    .log-list {
+      height: 132px;
+      margin-top: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 5px;
+      padding-right: 6px;
+    }
+
+    .log-entry {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      font-size: 1.08rem;
+      line-height: 1.2;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 20;
+      padding: 20px;
+      background: rgba(60, 34, 18, 0.38);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.active { display: grid; }
+
+    .modal-card {
+      width: min(520px, 100%);
+      padding: 20px;
+      animation: popIn 180ms ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: translateY(12px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-icon { font-size: 3rem; line-height: 1; }
+    .modal-card h2 { margin: 6px 0 4px; font-size: 2rem; line-height: 1; }
+    .modal-card p { margin: 8px 0; font-size: 1.22rem; line-height: 1.35; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    .end-screen {
+      min-height: 100vh;
+      padding: 28px;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(244, 200, 66, 0.5), transparent 28%),
+        linear-gradient(180deg, var(--sky), var(--cream));
+    }
+
+    .end-screen.active { display: grid; }
+    .end-card { width: min(720px, 100%); padding: 24px; text-align: center; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+    .summary-box { padding: 12px; border-radius: 8px; background: #fff; }
+
+    @media (max-width: 1050px) {
+      .game-layout { grid-template-columns: 1fr; }
+      .side-panels { grid-template-columns: 1fr 1fr; }
+      .player-card { min-height: auto; grid-template-columns: 1fr 1fr; }
+      .player-card .owned-block, .player-card .hand-block { grid-column: span 1; }
+      .setup-wrap { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .game-screen, .setup-screen, .end-screen { padding: 10px; }
+      .setup-grid, .summary-grid, .player-card { grid-template-columns: 1fr; }
+      .side-panels { grid-template-columns: 1fr; }
+      .board-wrap { min-width: 560px; }
+      .game-core { overflow-x: auto; padding-bottom: 8px; }
+      .top-bar { grid-template-columns: 1fr; text-align: center; }
+      .pot { text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <section id="setupScreen" class="screen setup-screen active">
+    <div class="setup-wrap">
+      <div class="hero-copy">
+        <h1>Sheriff Labrador Town Board</h1>
+        <p>เกมเศรษฐี 2-3 ผู้เล่นแบบ hot-seat ในเมืองตะวันตกแสนอบอุ่น ซื้อที่ดิน สืบคดี เก็บกระดูกโชคดี และระวังโดนส่งเข้าคุก</p>
+        <div class="town-scene" aria-hidden="true">
+          <div class="scene-building one"></div>
+          <div class="scene-building two"></div>
+          <img class="sheriff-art" src="1.jpg" alt="Sheriff Labrador">
+        </div>
+      </div>
+
+      <form id="setupForm" class="setup-panel">
+        <h2>เลือกผู้เล่น</h2>
+        <div class="setup-grid">
+          <div class="setup-player">
+            <label>ผู้เล่น 1
+              <input id="p1Name" value="Sheriff Labrador" maxlength="18" autocomplete="off">
+            </label>
+            <label>ตัวละคร
+              <select id="p1Character">
+                <option value="dog">Sheriff Labrador</option>
+                <option value="papillon">Officer Papillon</option>
+                <option value="dobeman">Officer Dobeman</option>
+              </select>
+            </label>
+          </div>
+          <div class="setup-player">
+            <label>ผู้เล่น 2
+              <input id="p2Name" value="Officer Papillon" maxlength="18" autocomplete="off">
+            </label>
+            <label>ตัวละคร
+              <select id="p2Character">
+                <option value="papillon">Officer Papillon</option>
+                <option value="dog">Sheriff Labrador</option>
+                <option value="dobeman">Officer Dobeman</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <label class="third-toggle">
+          <input id="enableP3" type="checkbox">
+          เพิ่มผู้เล่นคนที่ 3
+        </label>
+        <div id="p3Setup" class="setup-player hidden">
+          <label>ผู้เล่น 3
+            <input id="p3Name" value="Officer Dobeman" maxlength="18" autocomplete="off">
+          </label>
+          <label>ตัวละคร
+            <select id="p3Character">
+              <option value="dobeman">Officer Dobeman</option>
+              <option value="dog">Sheriff Labrador</option>
+              <option value="papillon">Officer Papillon</option>
+            </select>
+          </label>
+        </div>
+        <p id="setupError" role="alert" style="margin: 0 0 10px; color: #9a2f21; font-weight: 800;"></p>
+        <button class="primary-btn" type="submit">เริ่มเกม</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen game-screen">
+    <main class="game-layout">
+      <aside id="playerPanel0" class="player-card"></aside>
+
+      <section class="game-core">
+        <div class="top-bar">
+          <div id="timer" class="timer">เวลา 30:00</div>
+          <h2 id="turnTitle" class="turn-title">ตาของผู้เล่น 1</h2>
+          <div id="potDisplay" class="pot">กองกลาง $0</div>
+        </div>
+
+        <div class="board-wrap">
+          <div id="board" class="board" aria-label="กระดาน 24 ช่อง"></div>
+          <div class="center-panel">
+            <h1>เมืองนายอำเภอ</h1>
+            <div class="dice-row" aria-live="polite">
+              <div id="die1" class="die">1</div>
+              <div id="die2" class="die">1</div>
+            </div>
+            <div class="action-strip">
+              <button id="rollButton" class="primary-btn" type="button">ทอยลูกเต๋า</button>
+              <button id="buildButton" class="secondary-btn" type="button">สร้างบ้าน</button>
+              <button id="mortgageButton" class="secondary-btn" type="button">จำนอง</button>
+              <button id="soundButton" class="icon-btn" type="button" title="เปิด/ปิดเสียง">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="log-panel">
+          <h2>Game Log</h2>
+          <div id="logList" class="log-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <aside class="side-panels">
+        <div id="playerPanel1" class="player-card"></div>
+        <div id="playerPanel2" class="player-card" hidden></div>
+      </aside>
+    </main>
+  </section>
+
+  <section id="endScreen" class="screen end-screen">
+    <article class="end-card">
+      <h1 id="winnerTitle">ผู้ชนะ</h1>
+      <p id="winnerReason"></p>
+      <div id="finalSummary" class="summary-grid"></div>
+      <button id="restartGameButton" class="primary-btn" type="button">เล่นใหม่</button>
+    </article>
+  </section>
+
+  <div id="modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <article class="modal-card">
+      <div id="modalIcon" class="modal-icon">⭐</div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalBody"></p>
+      <div id="modalActions" class="modal-actions"></div>
+    </article>
+  </div>
+
+  <svg width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="avatar-dog">
+        <path d="M57 86 C23 75 18 119 47 126 C71 132 78 103 57 86Z" fill="#efa23f"/>
+        <path d="M143 86 C177 75 182 119 153 126 C129 132 122 103 143 86Z" fill="#efa23f"/>
+        <ellipse cx="100" cy="124" rx="54" ry="58" fill="#f3ad38"/>
+        <circle cx="100" cy="96" r="43" fill="#ffc557"/>
+        <ellipse cx="68" cy="115" rx="22" ry="15" fill="#563420"/>
+        <ellipse cx="95" cy="104" rx="11" ry="15" fill="#fff"/>
+        <ellipse cx="123" cy="101" rx="11" ry="15" fill="#fff"/>
+        <circle cx="98" cy="105" r="6" fill="#2a1d16"/>
+        <circle cx="126" cy="101" r="6" fill="#2a1d16"/>
+        <path d="M82 75 Q96 66 111 73" fill="none" stroke="#2a1d16" stroke-width="6" stroke-linecap="round"/>
+        <path d="M111 72 Q126 63 139 72" fill="none" stroke="#2a1d16" stroke-width="6" stroke-linecap="round"/>
+        <path d="M96 123 Q121 134 133 114" fill="none" stroke="#8c2e20" stroke-width="7" stroke-linecap="round"/>
+        <path d="M96 125 Q115 142 132 122" fill="#b73828"/>
+        <path d="M56 57 L143 57 L126 31 L72 31 Z" fill="#174a91"/>
+        <path d="M62 57 Q100 72 138 57 L130 74 Q100 87 70 74 Z" fill="#0f315f"/>
+        <path d="M88 33 Q105 20 122 35" fill="none" stroke="#6aa7e6" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="100" cy="51" r="9" fill="#f4c842"/>
+        <path d="M100 44 L103 50 L110 50 L105 55 L107 62 L100 58 L93 62 L95 55 L90 50 L97 50 Z" fill="#fff8e7"/>
+        <path d="M76 158 H123 L116 190 H87 Z" fill="#174a91"/>
+        <path d="M133 155 Q153 142 156 119" fill="none" stroke="#ffc557" stroke-width="14" stroke-linecap="round"/>
+        <path d="M154 118 L166 128" stroke="#8c5a29" stroke-width="5" stroke-linecap="round"/>
+        <path d="M96 149 L104 164 L121 166 L109 176 L113 193 L96 184 L80 193 L84 176 L72 166 L89 164 Z" fill="#f4c842"/>
+      </g>
+      <g id="avatar-cat">
+        <path d="M64 76 L76 42 L98 70 L122 42 L136 76 Z" fill="#d9d0c5"/>
+        <circle cx="100" cy="104" r="48" fill="#e9dfd3"/>
+        <circle cx="82" cy="98" r="6" fill="#233"/>
+        <circle cx="118" cy="98" r="6" fill="#233"/>
+        <path d="M95 112 H105 L100 120 Z" fill="#c45a3d"/>
+        <path d="M84 130 Q100 142 116 130" fill="none" stroke="#49331f" stroke-width="5" stroke-linecap="round"/>
+        <rect x="68" y="150" width="64" height="38" rx="12" fill="#7dc6e8"/>
+      </g>
+      <g id="avatar-bull">
+        <path d="M52 74 Q38 48 68 52" fill="none" stroke="#e7d3a7" stroke-width="12" stroke-linecap="round"/>
+        <path d="M148 74 Q162 48 132 52" fill="none" stroke="#e7d3a7" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="100" cy="104" r="50" fill="#9c6040"/>
+        <ellipse cx="100" cy="118" rx="30" ry="20" fill="#d8a16c"/>
+        <circle cx="84" cy="95" r="6" fill="#26170f"/>
+        <circle cx="116" cy="95" r="6" fill="#26170f"/>
+        <circle cx="90" cy="120" r="4" fill="#49331f"/>
+        <circle cx="110" cy="120" r="4" fill="#49331f"/>
+        <rect x="68" y="150" width="64" height="38" rx="12" fill="#c45a3d"/>
+      </g>
+      <g id="avatar-papillon">
+        <path d="M57 84 C34 71 25 100 37 122 C51 148 82 132 78 100 C76 89 69 87 57 84Z" fill="#ff4f75"/>
+        <path d="M143 84 C166 71 175 100 163 122 C149 148 118 132 122 100 C124 89 131 87 143 84Z" fill="#ff4f75"/>
+        <circle cx="100" cy="102" r="44" fill="#fff0e2"/>
+        <path d="M62 75 C73 48 96 46 101 84 C89 81 75 78 62 75Z" fill="#ff4169"/>
+        <path d="M138 75 C127 48 104 46 99 84 C111 81 125 78 138 75Z" fill="#ff4169"/>
+        <ellipse cx="83" cy="105" rx="8" ry="13" fill="#fff"/>
+        <ellipse cx="119" cy="100" rx="10" ry="15" fill="#fff"/>
+        <circle cx="86" cy="106" r="5" fill="#24201d"/>
+        <circle cx="122" cy="101" r="6" fill="#24201d"/>
+        <ellipse cx="100" cy="119" rx="8" ry="5" fill="#ff7a88"/>
+        <path d="M83 132 Q100 142 118 130" fill="none" stroke="#49331f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M57 58 L124 58 L111 34 L72 34 Z" fill="#174a91"/>
+        <path d="M64 58 Q94 69 124 58 L118 72 Q92 81 68 71 Z" fill="#0f315f"/>
+        <circle cx="92" cy="52" r="8" fill="#f4c842"/>
+        <path d="M92 46 L95 52 L101 52 L96 56 L98 63 L92 59 L86 63 L88 56 L83 52 L89 52 Z" fill="#fff8e7"/>
+        <rect x="70" y="150" width="60" height="40" rx="12" fill="#173d73"/>
+        <path d="M100 151 L109 166 L100 181 L91 166 Z" fill="#7dc6e8"/>
+        <path d="M78 154 Q68 174 76 190" fill="none" stroke="#fff0e2" stroke-width="8" stroke-linecap="round"/>
+        <path d="M126 154 Q138 172 128 190" fill="none" stroke="#fff0e2" stroke-width="8" stroke-linecap="round"/>
+      </g>
+    </defs>
+  </svg>
+
+  <script>
+    // Data model หลัก: กระดาน 24 ช่องตามขอบ 7x7, การ์ด 12+8 ใบ, และสถานะผู้เล่น
+    const ZONES = {
+      rural: { label: "ชนบท", color: "#65b96b" },
+      market: { label: "ตลาด", color: "#e89645" },
+      town: { label: "เมือง", color: "#58a9d9" },
+      casezone: { label: "คดี", color: "#d45448" },
+      gold: { label: "ทอง", color: "#9b70ce" }
+    };
+
+    const TILES = [
+      { id: "start", name: "สถานีตำรวจ", type: "start", icon: "⭐" },
+      { id: "carrot", name: "ฟาร์มแครอท", type: "property", zone: "rural", price: 60, icon: "🥕" },
+      { id: "case-a", name: "การ์ดคดี", type: "case", icon: "🔎" },
+      { id: "flower", name: "ทุ่งดอกไม้", type: "property", zone: "rural", price: 70, icon: "🌼" },
+      { id: "barn", name: "โรงนา", type: "property", zone: "rural", price: 80, icon: "🏚️" },
+      { id: "tax-75", name: "ค่าปรับเมือง", type: "tax", amount: 75, icon: "🧾" },
+      { id: "jail", name: "คุก / เยี่ยมชม", type: "jail", icon: "🚓" },
+      { id: "bakery", name: "ร้านขนมปัง", type: "property", zone: "market", price: 100, icon: "🥖" },
+      { id: "lucky-a", name: "Lucky Bone", type: "lucky", icon: "🦴" },
+      { id: "butcher", name: "ร้านเนื้อ", type: "property", zone: "market", price: 110, icon: "🥩" },
+      { id: "fruit", name: "ร้านผลไม้", type: "property", zone: "market", price: 120, icon: "🍎" },
+      { id: "school", name: "โรงเรียน", type: "property", zone: "town", price: 140, icon: "🏫" },
+      { id: "park", name: "สวนสาธารณะ", type: "park", icon: "🎁" },
+      { id: "case-b", name: "การ์ดคดี", type: "case", icon: "🔎" },
+      { id: "hospital", name: "โรงพยาบาล", type: "property", zone: "town", price: 150, icon: "🏥" },
+      { id: "post", name: "ไปรษณีย์", type: "property", zone: "town", price: 160, icon: "📮" },
+      { id: "alley", name: "ตรอกลึกลับ", type: "property", zone: "casezone", price: 180, icon: "🌙" },
+      { id: "warehouse", name: "โกดังร้าง", type: "property", zone: "casezone", price: 200, icon: "📦" },
+      { id: "go-jail", name: "ไปคุก!", type: "goJail", icon: "⛓️" },
+      { id: "forest", name: "ป่าปริศนา", type: "property", zone: "casezone", price: 220, icon: "🌲" },
+      { id: "lucky-b", name: "Lucky Bone", type: "lucky", icon: "🦴" },
+      { id: "judge", name: "คฤหาสน์ผู้พิพากษา", type: "property", zone: "gold", price: 260, icon: "🏛️" },
+      { id: "case-c", name: "การ์ดคดี", type: "case", icon: "🔎" },
+      { id: "castle", name: "ปราสาททองคำ", type: "property", zone: "gold", price: 300, icon: "🏰" }
+    ];
+
+    const CASE_CARDS = [
+      { title: "จับโจรขโมยกระดูก", text: "รับรางวัล $150", effect: (p) => addMoney(p, 150) },
+      { title: "ช่วยแมวบนต้นไม้", text: "รับ $50 จากชาวเมือง", effect: (p) => addMoney(p, 50) },
+      { title: "ลาดตระเวนกลางคืน", text: "เสียค่าเครื่องดื่ม $30", effect: (p) => charge(p, 30, null, "ค่าเครื่องดื่ม") },
+      { title: "ไขคดีในตรอก", text: "เลื่อนไปช่องคดีที่ใกล้ที่สุด ถ้าไม่มีเจ้าของซื้อครึ่งราคา", effect: moveToNearestCaseProperty },
+      { title: "โดนแก๊งวัวจู่โจม", text: "กลับไปช่อง START และรับเงินลงตรง $400", effect: (p) => movePlayerTo(p, 0, true) },
+      { title: "เหรียญตราเกียรติยศ", text: "เก็บไว้ ใช้ออกจากคุกได้ 1 ครั้ง", effect: (p) => p.jailCards++ },
+      { title: "พบเบาะแสลับ", text: "รับ $100 จากกองรางวัล", effect: (p) => addMoney(p, 100) },
+      { title: "ซ่อมรถตำรวจ", text: "จ่าย $80 เข้ากองกลาง", effect: (p) => charge(p, 80, null, "ซ่อมรถตำรวจ") },
+      { title: "หมายจับด่วน", text: "เดินหน้า 3 ช่อง", effect: moveForwardThreeFromCard },
+      { title: "ศาลเรียกตัว", text: "ไปคุกทันที", effect: (p) => sendToJail(p) },
+      { title: "เด็ก ๆ ช่วยสืบ", text: "รับ $25 จากผู้เล่นอีกคน", effect: (p) => transfer(otherPlayer(), p, 25, "รางวัลจากเด็ก ๆ") },
+      { title: "ทำแฟ้มคดีหาย", text: "จ่าย $60 เข้ากองกลาง", effect: (p) => charge(p, 60, null, "ทำแฟ้มคดีหาย") }
+    ];
+
+    const LUCKY_CARDS = [
+      { title: "กระดูกทองคำ", text: "รับ $200", effect: (p) => addMoney(p, 200) },
+      { title: "วันเกิด Sheriff", text: "ผู้เล่นอีกคนให้ $50", effect: (p) => transfer(otherPlayer(), p, 50, "ของขวัญวันเกิด") },
+      { title: "ภาษีลาบราดอร์", text: "จ่าย $100 ต่อบ้านที่ครอบครองเข้ากองกลาง", effect: (p) => charge(p, countHouses(p) * 100, null, "ภาษีลาบราดอร์") },
+      { title: "ตลาดลดราคา", text: "สร้างบ้านครั้งต่อไปลด $50", effect: (p) => p.buildDiscount += 50 },
+      { title: "นกส่งข่าวดี", text: "รับ $75", effect: (p) => addMoney(p, 75) },
+      { title: "กระดูกหล่นหาย", text: "จ่าย $45 เข้ากองกลาง", effect: (p) => charge(p, 45, null, "กระดูกหล่นหาย") },
+      { title: "รถม้าด่วน", text: "ไปที่ START และรับ $400", effect: (p) => movePlayerTo(p, 0, true) },
+      { title: "คุกกี้โชคดี", text: "เก็บการ์ดออกจากคุก 1 ใบ", effect: (p) => p.jailCards++ }
+    ];
+
+    const CHARACTERS = {
+      dog: { name: "Sheriff Labrador", symbol: "★", color: "#c45a3d", img: "1.jpg", svg: "avatar-dog" },
+      papillon: { name: "Officer Papillon", symbol: "✦", color: "#ff4f75", img: "2.png", svg: "avatar-papillon" },
+      dobeman: { name: "Officer Dobeman", symbol: "▲", color: "#49331f", img: "3.jpg", svg: "avatar-bull" }
+    };
+
+    const state = {
+      players: [],
+      current: 0,
+      doubles: 0,
+      pot: 0,
+      turnLocked: false,
+      gameOver: false,
+      startedAt: 0,
+      timerId: null,
+      sound: true,
+      caseDeck: [],
+      luckyDeck: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const boardEl = $("board");
+    const modal = $("modal");
+    const modalTitle = $("modalTitle");
+    const modalBody = $("modalBody");
+    const modalIcon = $("modalIcon");
+    const modalActions = $("modalActions");
+    const rollButton = $("rollButton");
+    const buildButton = $("buildButton");
+    const mortgageButton = $("mortgageButton");
+    const die1 = $("die1");
+    const die2 = $("die2");
+
+    function perimeterPosition(index) {
+      if (index <= 6) return { row: 1, col: index + 1 };
+      if (index <= 11) return { row: index - 5, col: 7 };
+      if (index <= 18) return { row: 7, col: 19 - index };
+      return { row: 25 - index, col: 1 };
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createPlayer(name, characterKey, index) {
+      const character = CHARACTERS[characterKey] || CHARACTERS.dog;
+      return {
+        name: name.trim() || `ผู้เล่น ${index + 1}`,
+        characterKey,
+        character,
+        money: 1500,
+        position: 0,
+        moving: false,
+        jailed: 0,
+        jailCards: 0,
+        buildDiscount: 0,
+        bankrupt: false
+      };
+    }
+
+    function avatarMarkup(character, alt = "") {
+      if (character.img) {
+        return `<img src="${character.img}" alt="${escapeHtml(alt || character.name)}">`;
+      }
+      return `<svg viewBox="0 0 200 210" aria-hidden="true"><use href="#${character.svg}"></use></svg>`;
+    }
+
+    function activeCharacterSelects() {
+      const selects = [$("p1Character"), $("p2Character")];
+      if ($("enableP3").checked) selects.push($("p3Character"));
+      return selects;
+    }
+
+    function updateCharacterOptions() {
+      const activeSelects = activeCharacterSelects();
+      const selected = activeSelects.map((select) => select.value);
+      [$("p1Character"), $("p2Character"), $("p3Character")].forEach((select) => {
+        [...select.options].forEach((option) => {
+          option.disabled = activeSelects.includes(select)
+            && option.value !== select.value
+            && selected.includes(option.value);
+        });
+      });
+      $("setupError").textContent = "";
+    }
+
+    function syncNameWithCharacter(playerNumber) {
+      const nameInput = $(`p${playerNumber}Name`);
+      const select = $(`p${playerNumber}Character`);
+      const defaultNames = Object.values(CHARACTERS).map((character) => character.name);
+      if (!nameInput.value.trim() || defaultNames.includes(nameInput.value.trim())) {
+        nameInput.value = CHARACTERS[select.value].name;
+      }
+    }
+
+    function startGame(event) {
+      event.preventDefault();
+      state.players = [
+        createPlayer($("p1Name").value, $("p1Character").value, 0),
+        createPlayer($("p2Name").value, $("p2Character").value, 1)
+      ];
+      if ($("enableP3").checked) {
+        state.players.push(createPlayer($("p3Name").value, $("p3Character").value, 2));
+      }
+      if (new Set(state.players.map((player) => player.characterKey)).size !== state.players.length) {
+        $("setupError").textContent = "กรุณาเลือกตัวละครไม่ซ้ำกัน";
+        state.players = [];
+        return;
+      }
+      $("setupError").textContent = "";
+      state.current = 0;
+      state.doubles = 0;
+      state.pot = 0;
+      state.turnLocked = false;
+      state.gameOver = false;
+      state.caseDeck = shuffle(CASE_CARDS);
+      state.luckyDeck = shuffle(LUCKY_CARDS);
+      TILES.forEach((tile) => {
+        if (tile.type === "property") {
+          tile.owner = null;
+          tile.houses = 0;
+          tile.mortgaged = false;
+        }
+      });
+      showScreen("gameScreen");
+      buildBoard();
+      renderAll();
+      clearLog();
+      log("เริ่มเกม! ผู้เล่นแต่ละคนมีเงิน $1,500");
+      startTimer();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === id));
+    }
+
+    function buildBoard() {
+      boardEl.innerHTML = "";
+      TILES.forEach((tile, index) => {
+        const pos = perimeterPosition(index);
+        const tileEl = document.createElement("article");
+        tileEl.id = `tile-${index}`;
+        tileEl.className = `tile ${["start", "jail", "park", "goJail"].includes(tile.type) ? "corner" : ""}`;
+        tileEl.style.gridRow = pos.row;
+        tileEl.style.gridColumn = pos.col;
+        tileEl.innerHTML = tileMarkup(tile);
+        boardEl.appendChild(tileEl);
+      });
+    }
+
+    function tileMarkup(tile) {
+      const zone = tile.zone ? ZONES[tile.zone] : null;
+      const price = tile.price ? `<div class="tile-price">$${tile.price}</div>` : "";
+      const band = zone ? `<div class="color-band" style="background:${zone.color}"></div>` : "";
+      return `${band}<div class="tile-icon">${tile.icon}</div><div class="tile-name">${tile.name}</div>${price}<div class="houses"></div><div class="token-stack"></div>`;
+    }
+
+    function renderAll() {
+      renderBoardState();
+      renderPanels();
+      $("turnTitle").textContent = state.players[state.current].jailed > 0
+        ? `ตาของ ${state.players[state.current].name} (ติดคุก ${state.players[state.current].jailed} ตา)`
+        : `ตาของ ${state.players[state.current].name}`;
+      $("potDisplay").textContent = `กองกลาง $${state.pot}`;
+      rollButton.disabled = state.turnLocked || state.gameOver;
+      buildButton.disabled = state.turnLocked || state.gameOver;
+      mortgageButton.disabled = state.turnLocked || state.gameOver;
+    }
+
+    function renderBoardState() {
+      TILES.forEach((tile, index) => {
+        const tileEl = $(`tile-${index}`);
+        if (!tileEl) return;
+        const ownerDot = tileEl.querySelector(".owner-dot");
+        if (ownerDot) ownerDot.remove();
+        if (tile.type === "property" && tile.owner !== null && !tile.mortgaged) {
+          const dot = document.createElement("span");
+          dot.className = "owner-dot";
+          dot.style.background = state.players[tile.owner].character.color;
+          tileEl.appendChild(dot);
+        }
+        tileEl.style.opacity = tile.mortgaged ? "0.62" : "1";
+        const houses = tileEl.querySelector(".houses");
+        houses.innerHTML = "";
+        for (let i = 0; i < (tile.houses || 0); i++) {
+          const house = document.createElement("span");
+          house.className = "house";
+          houses.appendChild(house);
+        }
+        const stack = tileEl.querySelector(".token-stack");
+        stack.innerHTML = "";
+        state.players.forEach((player, playerIndex) => {
+          if (!player.bankrupt && player.position === index) {
+            const token = document.createElement("span");
+            token.className = `token ${player.moving ? "moving" : ""}`;
+            token.style.borderColor = player.character.color;
+            token.title = player.name;
+            token.innerHTML = player.character.img
+              ? `<img src="${player.character.img}" alt="${escapeHtml(player.name)}">`
+              : `<svg viewBox="38 30 124 124" aria-hidden="true"><use href="#${player.character.svg}"></use></svg>`;
+            stack.appendChild(token);
+          }
+        });
+      });
+    }
+
+    function renderPanels() {
+      [0, 1, 2].forEach((index) => {
+        const panel = $(`playerPanel${index}`);
+        const player = state.players[index];
+        if (!player) {
+          panel.hidden = true;
+          return;
+        }
+        panel.hidden = false;
+        const properties = ownedProperties(index);
+        panel.classList.toggle("active-turn", index === state.current && !state.gameOver);
+        panel.innerHTML = `
+          <div class="avatar-row">
+            <div class="avatar-badge">${avatarMarkup(player.character, player.name)}</div>
+            <div>
+              <h2>${escapeHtml(player.name)}</h2>
+              <div>${player.character.name}</div>
+            </div>
+          </div>
+          <div class="stat"><span>เงินสด</span><strong>$${player.money}</strong></div>
+          <div class="stat"><span>ทรัพย์สินรวม</span><strong>$${netWorth(player)}</strong></div>
+          <div class="stat"><span>สถานะ</span><strong>${player.jailed > 0 ? "ติดคุก" : "พร้อม"}</strong></div>
+          <div class="owned-block">
+            <h3>ที่ดิน (${properties.length})</h3>
+            <div class="owned-list">${properties.length ? properties.map(tile => `
+              <div class="mini-deed" style="border-left-color:${ZONES[tile.zone].color}">
+                <span>${tile.name}${tile.mortgaged ? " (จำนอง)" : ""}</span><strong>${"🏠".repeat(tile.houses)}</strong>
+              </div>`).join("") : `<div class="mini-deed">ยังไม่มีที่ดิน</div>`}
+            </div>
+          </div>
+          <div class="hand-block">
+            <h3>การ์ดในมือ</h3>
+            <div class="hand-list">${player.jailCards ? `<div class="mini-card">ออกจากคุกฟรี x${player.jailCards}</div>` : `<div class="mini-card">ไม่มีการ์ด</div>`}</div>
+          </div>
+        `;
+      });
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char]));
+    }
+
+    function clearLog() { $("logList").innerHTML = ""; }
+
+    function log(message) {
+      const entry = document.createElement("div");
+      entry.className = "log-entry";
+      entry.textContent = message;
+      $("logList").prepend(entry);
+    }
+
+    function showModal({ icon = "⭐", title, body, actions }) {
+      state.turnLocked = true;
+      modalIcon.textContent = icon;
+      modalTitle.textContent = title;
+      modalBody.textContent = body;
+      modalActions.innerHTML = "";
+      actions.forEach((action) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = action.primary ? "primary-btn" : "secondary-btn";
+        button.textContent = action.label;
+        button.addEventListener("click", () => {
+          if (action.close !== false) closeModal();
+          action.onClick();
+        });
+        modalActions.appendChild(button);
+      });
+      modal.classList.add("active");
+      renderAll();
+    }
+
+    function closeModal() {
+      modal.classList.remove("active");
+      state.turnLocked = false;
+      renderAll();
+    }
+
+    async function rollDice() {
+      if (state.turnLocked || state.gameOver) return;
+      const player = currentPlayer();
+      state.turnLocked = true;
+      renderAll();
+
+      if (player.jailed > 0) {
+        handleJailTurn(player);
+        return;
+      }
+
+      playTone(180, 0.08);
+      die1.classList.add("rolling");
+      die2.classList.add("rolling");
+      let ticks = 0;
+      const spinner = setInterval(() => {
+        die1.textContent = String(randDie());
+        die2.textContent = String(randDie());
+        ticks++;
+        if (ticks > 10) clearInterval(spinner);
+      }, 45);
+
+      await wait(560);
+      const d1 = randDie();
+      const d2 = randDie();
+      die1.textContent = String(d1);
+      die2.textContent = String(d2);
+      die1.classList.remove("rolling");
+      die2.classList.remove("rolling");
+
+      const total = d1 + d2;
+      const isDouble = d1 === d2;
+      state.doubles = 0;
+      log(`${player.name} ทอยได้ ${d1}+${d2} = ${total}${isDouble ? " (แต้มคู่ ไม่มีทอยซ้ำ)" : ""}`);
+      await moveSteps(player, total, () => resolveTile(player, false));
+    }
+
+    function randDie() { return Math.floor(Math.random() * 6) + 1; }
+    function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+    function currentPlayer() { return state.players[state.current]; }
+    function activePlayers() { return state.players.filter((player) => !player.bankrupt); }
+    function nextActiveIndex(fromIndex = state.current) {
+      for (let offset = 1; offset <= state.players.length; offset++) {
+        const index = (fromIndex + offset) % state.players.length;
+        if (!state.players[index].bankrupt) return index;
+      }
+      return fromIndex;
+    }
+    function otherPlayer() { return state.players[nextActiveIndex(state.current)]; }
+
+    function handleJailTurn(player) {
+      if (player.jailCards > 0) {
+        player.jailCards--;
+        player.jailed = 0;
+        log(`${player.name} ใช้การ์ดออกจากคุกฟรี`);
+        showModal({
+          icon: "🎖️",
+          title: "ออกจากคุกฟรี",
+          body: "ใช้การ์ดในมือแล้ว ทอยได้ในตานี้",
+          actions: [{ label: "ทอยต่อ", primary: true, onClick: () => { state.turnLocked = false; rollDice(); } }]
+        });
+        return;
+      }
+      player.jailed--;
+      log(`${player.name} อยู่ในคุก เหลือ ${player.jailed} ตา`);
+      showModal({
+        icon: "🚓",
+        title: "ติดคุก",
+        body: player.jailed > 0 ? "พักตานี้ก่อน" : "ครบกำหนดแล้ว ตาหน้าออกเดินได้",
+        actions: [{ label: "จบตา", primary: true, onClick: () => endTurn(false) }]
+      });
+    }
+
+    async function moveSteps(player, steps, afterMove) {
+      player.moving = true;
+      for (let step = 0; step < steps; step++) {
+        const oldPosition = player.position;
+        player.position = (player.position + 1) % TILES.length;
+        if (oldPosition === TILES.length - 1) {
+          addMoney(player, 200, false);
+          log(`${player.name} ผ่าน START รับ $200`);
+        }
+        renderAll();
+        playTone(300 + step * 16, 0.035);
+        await wait(220);
+      }
+      player.moving = false;
+      renderAll();
+      if (afterMove) afterMove();
+    }
+
+    function movePlayerTo(player, index, exactStartBonus = false) {
+      player.position = index;
+      if (index === 0 && exactStartBonus) log(`${player.name} เลื่อนไปสถานีตำรวจ`);
+      renderAll();
+      resolveTile(player, false);
+      return "pending";
+    }
+
+    function resolveTile(player, canRollAgain) {
+      const tile = TILES[player.position];
+      log(`${player.name} ลงช่อง ${tile.name}`);
+      if (tile.type === "property") return resolveProperty(player, tile, canRollAgain);
+      if (tile.type === "case") return drawCard("case", player, canRollAgain);
+      if (tile.type === "lucky") return drawCard("lucky", player, canRollAgain);
+      if (tile.type === "tax") return resolveTax(player, tile, canRollAgain);
+      if (tile.type === "park") return resolvePark(player, canRollAgain);
+      if (tile.type === "goJail") {
+        return showModal({
+          icon: "⛓️",
+          title: "ไปคุก!",
+          body: `${player.name} ถูกส่งเข้าคุก 2 ตา`,
+          actions: [{ label: "รับทราบ", primary: true, onClick: () => { sendToJail(player); endTurn(false); } }]
+        });
+      }
+      if (tile.type === "start") addMoney(player, 400);
+      endTurn(canRollAgain);
+    }
+
+    function resolveProperty(player, tile, canRollAgain) {
+      if (tile.owner === null) {
+        const halfPrice = tile.halfPriceFor === state.current;
+        const price = halfPrice ? Math.ceil(tile.price / 2) : tile.price;
+        showModal({
+          icon: tile.icon,
+          title: tile.name,
+          body: `ที่ดินยังไม่มีเจ้าของ ราคา $${price}${halfPrice ? " (ส่วนลดคดี)" : ""} ต้องการซื้อไหม?`,
+          actions: [
+            { label: "ไม่ซื้อ", onClick: () => { delete tile.halfPriceFor; endTurn(canRollAgain); } },
+            { label: `ซื้อ $${price}`, primary: true, onClick: () => {
+              if (player.money >= price) {
+                player.money -= price;
+                tile.owner = state.current;
+                delete tile.halfPriceFor;
+                playTone(520, 0.1);
+                log(`${player.name} ซื้อ ${tile.name} ราคา $${price}`);
+              } else {
+                log(`${player.name} เงินไม่พอซื้อ ${tile.name}`);
+              }
+              endTurn(canRollAgain);
+            } }
+          ]
+        });
+        return;
+      }
+
+      if (tile.owner === state.current || tile.mortgaged) {
+        endTurn(canRollAgain);
+        return;
+      }
+
+      const owner = state.players[tile.owner];
+      const rent = calculateRent(tile);
+      showModal({
+        icon: "💸",
+        title: "จ่ายค่าเช่า",
+        body: `${player.name} ต้องจ่าย $${rent} ให้ ${owner.name}`,
+        actions: [{ label: "จ่าย", primary: true, onClick: () => { transfer(player, owner, rent, `ค่าเช่า ${tile.name}`); endTurn(canRollAgain); } }]
+      });
+    }
+
+    function calculateRent(tile) {
+      let rent = Math.ceil(tile.price * 0.1);
+      if (tile.houses > 0) rent *= [1, 3, 6, 10][tile.houses];
+      if (ownsZone(tile.owner, tile.zone)) rent *= 2;
+      return rent;
+    }
+
+    function ownsZone(playerIndex, zone) {
+      const zoneTiles = TILES.filter((tile) => tile.type === "property" && tile.zone === zone);
+      return zoneTiles.every((tile) => tile.owner === playerIndex && !tile.mortgaged);
+    }
+
+    function drawCard(kind, player, canRollAgain) {
+      const deckName = kind === "case" ? "caseDeck" : "luckyDeck";
+      if (state[deckName].length === 0) state[deckName] = shuffle(kind === "case" ? CASE_CARDS : LUCKY_CARDS);
+      const card = state[deckName].shift();
+      showModal({
+        icon: kind === "case" ? "🔎" : "🦴",
+        title: card.title,
+        body: card.text,
+        actions: [{ label: "ใช้การ์ด", primary: true, onClick: () => {
+          const result = card.effect(player);
+          if (result !== "pending") endTurn(canRollAgain);
+        } }]
+      });
+    }
+
+    function resolveTax(player, tile, canRollAgain) {
+      showModal({
+        icon: "🧾",
+        title: tile.name,
+        body: `จ่าย $${tile.amount} เข้ากองกลาง`,
+        actions: [{ label: "จ่าย", primary: true, onClick: () => { charge(player, tile.amount, null, tile.name); endTurn(canRollAgain); } }]
+      });
+    }
+
+    function resolvePark(player, canRollAgain) {
+      const reward = state.pot;
+      state.pot = 0;
+      addMoney(player, reward, false);
+      showModal({
+        icon: "🎁",
+        title: "สวนสาธารณะ",
+        body: reward > 0 ? `${player.name} รับกองกลาง $${reward}` : "กองกลางยังว่าง ได้พักหายใจหนึ่งตา",
+        actions: [{ label: "ต่อ", primary: true, onClick: () => endTurn(canRollAgain) }]
+      });
+    }
+
+    function addMoney(player, amount, shouldLog = true) {
+      player.money += amount;
+      if (shouldLog && amount) log(`${player.name} รับเงิน $${amount}`);
+      playTone(640, 0.08);
+      renderAll();
+    }
+
+    function charge(player, amount, receiver, reason) {
+      if (amount <= 0) return;
+      player.money -= amount;
+      if (receiver) receiver.money += amount;
+      else state.pot += amount;
+      log(`${player.name} จ่าย $${amount}${receiver ? ` ให้ ${receiver.name}` : " เข้ากองกลาง"} (${reason})`);
+      playTone(260, 0.08);
+      handleDebt(player);
+      renderAll();
+    }
+
+    function transfer(from, to, amount, reason) {
+      from.money -= amount;
+      to.money += amount;
+      log(`${from.name} จ่าย $${amount} ให้ ${to.name} (${reason})`);
+      playTone(420, 0.08);
+      handleDebt(from);
+      renderAll();
+    }
+
+    function handleDebt(player) {
+      if (player.money >= 0 || player.bankrupt) return;
+
+      // Auto rescue: ขายบ้านก่อน แล้วจำนองที่ดินที่ยังไม่จำนอง เพื่อให้เกมลื่นสำหรับเด็ก
+      const ownerIndex = state.players.indexOf(player);
+      const houses = ownedProperties(ownerIndex).filter((tile) => tile.houses > 0).sort((a, b) => b.houses - a.houses);
+      for (const tile of houses) {
+        while (tile.houses > 0 && player.money < 0) {
+          tile.houses--;
+          const refund = Math.floor((tile.price * 0.5) / 2);
+          player.money += refund;
+          log(`${player.name} ขายบ้านที่ ${tile.name} ได้ $${refund}`);
+        }
+      }
+
+      const properties = ownedProperties(ownerIndex).filter((tile) => !tile.mortgaged);
+      for (const tile of properties) {
+        if (player.money >= 0) break;
+        tile.mortgaged = true;
+        tile.houses = 0;
+        const cash = Math.floor(tile.price * 0.5);
+        player.money += cash;
+        log(`${player.name} จำนอง ${tile.name} ได้ $${cash}`);
+      }
+
+      if (player.money < 0) bankrupt(player);
+    }
+
+    function bankrupt(player) {
+      player.bankrupt = true;
+      const index = state.players.indexOf(player);
+      TILES.forEach((tile) => {
+        if (tile.owner === index) {
+          tile.owner = null;
+          tile.houses = 0;
+          tile.mortgaged = false;
+        }
+      });
+      log(`${player.name} ล้มละลาย!`);
+      const remaining = activePlayers();
+      if (remaining.length <= 1) {
+        finishGame(`${remaining[0].name} ชนะ เพราะผู้เล่นอื่นล้มละลาย`);
+      } else if (state.current === index) {
+        state.current = nextActiveIndex(index);
+      }
+    }
+
+    function sendToJail(player) {
+      player.position = 6;
+      player.jailed = 2;
+      state.doubles = 0;
+      log(`${player.name} เข้าคุก 2 ตา`);
+      renderAll();
+    }
+
+    function moveToNearestCaseProperty(player) {
+      const start = player.position;
+      for (let step = 1; step <= TILES.length; step++) {
+        const index = (start + step) % TILES.length;
+        const tile = TILES[index];
+        if (tile.type === "property" && tile.zone === "casezone") {
+          if (start + step >= TILES.length) addMoney(player, 200, false);
+          player.position = index;
+          if (tile.owner === null) tile.halfPriceFor = state.current;
+          log(`${player.name} เลื่อนไป ${tile.name}`);
+          renderAll();
+          resolveTile(player, false);
+          return "pending";
+        }
+      }
+    }
+
+    function moveForwardThreeFromCard(player) {
+      state.turnLocked = true;
+      moveSteps(player, 3, () => resolveTile(player, false));
+      return "pending";
+    }
+
+    function endTurn() {
+      if (state.gameOver) return;
+      state.turnLocked = false;
+      state.current = nextActiveIndex(state.current);
+      state.doubles = 0;
+      renderAll();
+    }
+
+    function openBuildModal() {
+      const player = currentPlayer();
+      const playerIndex = state.current;
+      const buildable = ownedProperties(playerIndex).filter((tile) => ownsZone(playerIndex, tile.zone) && tile.houses < 3 && !tile.mortgaged);
+      if (!buildable.length) {
+        showModal({ icon: "🏠", title: "ยังสร้างบ้านไม่ได้", body: "ต้องถือครบโซนและที่ดินไม่จำนองก่อน", actions: [{ label: "ตกลง", primary: true, onClick: () => {} }] });
+        return;
+      }
+      showModal({
+        icon: "🏠",
+        title: "สร้างบ้าน",
+        body: "เลือกที่ดินที่ต้องการสร้าง บ้านสูงสุด 3 หลังต่อช่อง",
+        actions: [
+          ...buildable.map((tile) => {
+            const baseCost = Math.ceil(tile.price * 0.5);
+            const cost = Math.max(0, baseCost - player.buildDiscount);
+            return { label: `${tile.name} $${cost}`, onClick: () => {
+              if (player.money < cost) {
+                log(`${player.name} เงินไม่พอสร้างบ้านที่ ${tile.name}`);
+                return;
+              }
+              player.money -= cost;
+              tile.houses++;
+              player.buildDiscount = 0;
+              log(`${player.name} สร้างบ้านที่ ${tile.name} (${tile.houses}/3) ราคา $${cost}`);
+              renderAll();
+            } };
+          }),
+          { label: "ปิด", primary: true, onClick: () => {} }
+        ]
+      });
+    }
+
+    function openMortgageModal() {
+      const player = currentPlayer();
+      const options = ownedProperties(state.current).filter((tile) => !tile.mortgaged);
+      if (!options.length) {
+        showModal({ icon: "🏦", title: "ไม่มีที่ดินให้จำนอง", body: "ซื้อที่ดินก่อนจึงจะจำนองได้", actions: [{ label: "ตกลง", primary: true, onClick: () => {} }] });
+        return;
+      }
+      showModal({
+        icon: "🏦",
+        title: "จำนองที่ดิน",
+        body: "ได้รับเงิน 50% ของราคา และช่องนั้นไม่เก็บค่าเช่า",
+        actions: [
+          ...options.map((tile) => ({ label: `${tile.name} +$${Math.floor(tile.price * 0.5)}`, onClick: () => {
+            tile.mortgaged = true;
+            tile.houses = 0;
+            player.money += Math.floor(tile.price * 0.5);
+            log(`${player.name} จำนอง ${tile.name}`);
+            renderAll();
+          } })),
+          { label: "ปิด", primary: true, onClick: () => {} }
+        ]
+      });
+    }
+
+    function ownedProperties(playerIndex) {
+      return TILES.filter((tile) => tile.type === "property" && tile.owner === playerIndex);
+    }
+
+    function countHouses(player) {
+      const index = state.players.indexOf(player);
+      return ownedProperties(index).reduce((sum, tile) => sum + tile.houses, 0);
+    }
+
+    function netWorth(player) {
+      const index = state.players.indexOf(player);
+      return player.money + ownedProperties(index).reduce((sum, tile) => sum + tile.price + Math.ceil(tile.price * 0.5) * tile.houses, 0);
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.startedAt = Date.now();
+      state.timerId = setInterval(() => {
+        const elapsed = Date.now() - state.startedAt;
+        const remaining = Math.max(0, 30 * 60 * 1000 - elapsed);
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        $("timer").textContent = `เวลา ${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        if (remaining <= 0) finishGame("หมดเวลา 30 นาที ตัดสินจากทรัพย์สินรวม");
+      }, 500);
+    }
+
+    function finishGame(reason) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      clearInterval(state.timerId);
+      const totals = state.players.map(netWorth);
+      const winnerIndex = state.players.reduce((bestIndex, player, index) => {
+        if (player.bankrupt) return bestIndex;
+        if (bestIndex === -1 || totals[index] > totals[bestIndex]) return index;
+        return bestIndex;
+      }, -1);
+      $("winnerTitle").textContent = `${state.players[winnerIndex].name} ชนะ!`;
+      $("winnerReason").textContent = reason;
+      $("finalSummary").innerHTML = state.players.map((player, index) => `
+        <div class="summary-box">
+          <h2>${escapeHtml(player.name)}</h2>
+          <p>เงินสด $${player.money}</p>
+          <p>ที่ดิน ${ownedProperties(index).length} ช่อง</p>
+          <strong>ทรัพย์สินรวม $${totals[index]}</strong>
+        </div>
+      `).join("");
+      showScreen("endScreen");
+    }
+
+    function playTone(frequency, duration) {
+      if (!state.sound || !window.AudioContext && !window.webkitAudioContext) return;
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Audio();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = frequency;
+      osc.type = "triangle";
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    $("setupForm").addEventListener("submit", startGame);
+    $("enableP3").addEventListener("change", () => {
+      $("p3Setup").classList.toggle("hidden", !$("enableP3").checked);
+      updateCharacterOptions();
+    });
+    [1, 2, 3].forEach((playerNumber) => {
+      $(`p${playerNumber}Character`).addEventListener("change", () => {
+        syncNameWithCharacter(playerNumber);
+        updateCharacterOptions();
+      });
+    });
+    rollButton.addEventListener("click", rollDice);
+    buildButton.addEventListener("click", openBuildModal);
+    mortgageButton.addEventListener("click", openMortgageModal);
+    $("soundButton").addEventListener("click", () => {
+      state.sound = !state.sound;
+      $("soundButton").textContent = state.sound ? "🔊" : "🔇";
+    });
+    $("restartGameButton").addEventListener("click", () => showScreen("setupScreen"));
+    updateCharacterOptions();
+  </script>
+</body>
+</html>
